@@ -7,4 +7,3 @@ faiss-cpu
 Pillow
 scikit-learn
 streamlit-option-menu
-tochvision==0.18.1
