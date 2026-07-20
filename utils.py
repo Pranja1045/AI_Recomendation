@@ -19,21 +19,23 @@ processor = CLIPProcessor.from_pretrained(
     "openai/clip-vit-base-patch32"
 )
 
-df = pd.read_csv("styles.csv",on_bad_lines="skip")
+BASE_DIR = os.path.dirname(__file__)
 
-unique_catalog = pd.read_csv("unique_product_catalog.csv")
+df = pd.read_csv(os.path.join(BASE_DIR,"styles.csv"),on_bad_lines="skip")
 
-embeddings = np.load(
-    "image_embeddings.npy"
+unique_catalog = pd.read_csv(os.path.join(BASE_DIR,"unique_product_catalog.csv"))
+
+embeddings = np.load(os.path.join(BASE_DIR,
+    "image_embeddings.npy")
 )
 
-index = faiss.read_index(
-    "faiss_index.bin"
+index = faiss.read_index(os.path.join(BASE_DIR,
+    "faiss_index.bin")
 )
-image_folder = "images"
 
+IMAGE_DIR = os.path.join(BASE_DIR, "images")
 valid_indices = np.load(
-    "valid_indices.npy"
+    os.path.join(BASE_DIR,"valid_indices.npy")
 ).tolist()
 
 compatibility = {
