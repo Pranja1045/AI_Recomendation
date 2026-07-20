@@ -33,7 +33,7 @@ index = faiss.read_index(os.path.join(BASE_DIR,
     "faiss_index.bin")
 )
 
-IMAGE_DIR = os.path.join(BASE_DIR, "images")
+image_folder = os.path.join(BASE_DIR, "images")
 valid_indices = np.load(
     os.path.join(BASE_DIR,"valid_indices.npy")
 ).tolist()
