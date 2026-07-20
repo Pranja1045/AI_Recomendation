@@ -1,7 +1,7 @@
 streamlit
 pandas
 numpy
-torch==2.6.0
+torch==2.9.0
 transformers==4.52.4
 faiss-cpu
 Pillow
