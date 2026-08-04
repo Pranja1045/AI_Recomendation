@@ -7,7 +7,14 @@ WORKDIR /app
 COPY requirements.txt .
 
 # Install dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r --index-url
+https://download.pytorch.org/whl/cpu
+torch==2.9.0
+RUN grep -v "^torch=="
+requirements.txt>
+requirements-no-torch.txt && \
+  pip install --no-cache-dir -r
+requirements-no-torch.txt
 
 # Copy the entire project
 COPY . .
