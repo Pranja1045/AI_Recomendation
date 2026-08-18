@@ -46,62 +46,95 @@ elif page == "🔍 Reverse Search":
 
         cols = st.columns(5)
         for col, (_, row) in zip(cols, results.iterrows()):
-            col.image(load_image(row["id"]), use_container_width=True)
-            col.write(row["productDisplayName"])
-            col.caption(row["articleType"])
+            try:
+                prod_id = row.get("id")
+                disp_name = row.get("productDisplayName", "Unknown Product")
+                art_type = row.get("articleType", "")
+                col.image(load_image(prod_id), use_container_width=True)
+                col.write(disp_name)
+                col.caption(art_type)
+            except Exception as e:
+                col.error("Error loading product")
 
 elif page == "🎯 Recommendations":
     st.title("🎯 Smart Recommendations")
     keyword = st.text_input("Search Product")
 
     if keyword:
-        matches = search_products(keyword).head(10)
+        try:
+            matches = search_products(keyword).head(10)
+        except Exception as e:
+            st.error(f"Search failed: {e}")
+            matches = pd.DataFrame()
+
         cols = st.columns(2)
 
         for i, (_, row) in enumerate(matches.iterrows()):
             # Use 'with' context managers to keep column layout clean
             with cols[i % 2]:
-                st.image(load_image(row["id"]), use_container_width=True)
-                st.write(f"**{row['productDisplayName']}**")
-                
-                # Save selection to session state and trigger a rerun to draw recommendations
-                if st.button("Select", key=f"select_{row['id']}"):
-                    st.session_state.selected_product = row["id"]
-                    st.rerun()
+                try:
+                    prod_id = row.get("id")
+                    disp_name = row.get("productDisplayName", "Unknown Product")
+                    st.image(load_image(prod_id), use_container_width=True)
+                    st.write(f"**{disp_name}**")
+                    
+                    # Save selection to session state and trigger a rerun to draw recommendations
+                    if st.button("Select", key=f"select_{prod_id}"):
+                        st.session_state.selected_product = prod_id
+                        st.rerun()
+                except Exception as e:
+                    st.error("Error displaying product")
 
     # Place recommendation display completely outside the search loop block
     if "selected_product" in st.session_state:
-        query, recommendations = recommend_products(st.session_state.selected_product)
-        
-        st.divider()
-        st.subheader("Recommended Products")
-        
-        rec_cols = st.columns(5)
-        for i, (_, row) in enumerate(recommendations.iterrows()):
-            with rec_cols[i % 5]:
-                st.image(load_image(row["id"]), use_container_width=True)
-                st.caption(row["productDisplayName"])
+        try:
+            query, recommendations = recommend_products(st.session_state.selected_product)
+            
+            st.divider()
+            st.subheader("Recommended Products")
+            
+            rec_cols = st.columns(5)
+            for i, (_, row) in enumerate(recommendations.iterrows()):
+                with rec_cols[i % 5]:
+                    try:
+                        prod_id = row.get("id")
+                        disp_name = row.get("productDisplayName", "Unknown Product")
+                        st.image(load_image(prod_id), use_container_width=True)
+                        st.caption(disp_name)
+                    except Exception as e:
+                        st.caption("Error rendering recommendation")
+        except Exception as e:
+            st.error(f"Failed to load recommendations: {e}")
 
 elif page == "🗂️ Unique Catalog":
     st.title("🗂️ Unique Product Catalog")
     search = st.text_input("Search Product")
 
-    filtered = unique_catalog
-    if search:
-        filtered = unique_catalog[
-            unique_catalog["productDisplayName"].str.contains(search, case=False, na=False)
-        ]
+    try:
+        filtered = unique_catalog
+        if search:
+            filtered = unique_catalog[
+                unique_catalog["productDisplayName"].str.contains(search, case=False, na=False)
+            ]
 
-    cols = st.columns(4)
-    for i, (_, row) in enumerate(filtered.head(20).iterrows()):
-        with cols[i % 4]:
-            st.image(load_image(row["id"]), use_container_width=True)
-            st.caption(row["productDisplayName"])
-            st.caption(row["articleType"])
+        cols = st.columns(4)
+        for i, (_, row) in enumerate(filtered.head(20).iterrows()):
+            with cols[i % 4]:
+                try:
+                    prod_id = row.get("id")
+                    disp_name = row.get("productDisplayName", "Unknown Product")
+                    art_type = row.get("articleType", "")
+                    st.image(load_image(prod_id), use_container_width=True)
+                    st.caption(disp_name)
+                    st.caption(art_type)
+                except Exception as e:
+                    st.caption("Error rendering catalog product")
 
-    st.download_button(
-        "📥 Download Unique Catalog",
-        unique_catalog.to_csv(index=False),
-        "unique_catalog.csv",
-        mime="text/csv"
-    )
+        st.download_button(
+            "📥 Download Unique Catalog",
+            unique_catalog.to_csv(index=False),
+            "unique_catalog.csv",
+            mime="text/csv"
+        )
+    except Exception as e:
+        st.error(f"Catalog view failed: {e}")
